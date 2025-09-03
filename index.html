@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English with Mixlass</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            color: #333;
+        }
+        .text-orange-500 {
+            color: #f97316;
+        }
+        .bg-orange-500 {
+            background-color: #f97316;
+        }
+        .border-orange-500 {
+            border-color: #f97316;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .check-btn {
+            background-color: #f97316;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .reset-btn {
+            background-color: #f7f7f7;
+            border: 2px solid #f97316;
+            color: #f97316;
+        }
+        input[type="text"] {
+            border-bottom: 2px solid #ccc;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #f97316;
+        }
+        .answer-input-container {
+            display: inline-block;
+        }
+        .feedback {
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            font-style: italic;
+        }
+        .correct {
+            color: #10b981;
+        }
+        .incorrect {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen items-center p-6">
+
+    <div class="w-full max-w-4xl mx-auto text-center mb-10">
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-orange-500">English with Mixlass</h1>
+        <p class="mt-2 text-sm sm:text-base font-medium text-gray-700">LEARN. SHARE. CONNECT</p>
+    </div>
+
+    <div id="quiz-container" class="w-full max-w-4xl mx-auto bg-white shadow-xl rounded-2xl p-6 sm:p-10 mb-8">
+        <!-- Section 1 -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                <span class="text-orange-500">1</span>
+                Choose the correct word or phrase to complete the sentences.
+            </h2>
+            <div id="section1-questions" class="space-y-6">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                <span class="text-orange-500">2A</span>
+                Match the sentence beginnings (1–6) with the endings (a–f).
+            </h2>
+            <div id="section2-questions" class="space-y-4">
+                <!-- Questions will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                <span class="text-orange-500">B</span>
+                Complete the blog post with the words in the box.
+            </h2>
+            <div class="bg-gray-100 p-4 rounded-lg mb-6">
+                <p class="text-center font-bold text-gray-700">away brush do dressed dry lock shut switch</p>
+            </div>
+            <div id="section3-questions" class="prose max-w-none text-gray-800 leading-relaxed">
+                <!-- Blog post content with inputs will be dynamically inserted here -->
+            </div>
+        </div>
+
+        <div class="mt-10 flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <button id="check-btn" class="btn check-btn">Проверить</button>
+            <button id="reset-btn" class="btn reset-btn">Сбросить</button>
+        </div>
+    </div>
+
+    <script>
+        // Data for the quiz questions
+        const quizData = {
+            section1: [
+                {
+                    question: 'Slow, quiet music helps me ____ to sleep.',
+                    options: ['go', 'cry', 'join'],
+                    answer: 'go',
+                    explanation: 'The phrasal verb "go to sleep" means to begin to sleep.'
+                },
+                {
+                    question: 'I want to ____ a sports club.',
+                    options: ['hide', 'join', 'pack'],
+                    answer: 'join',
+                    explanation: 'The verb "join" means to become a member of a group or club.'
+                },
+                {
+                    question: 'Are you ____ for a taxi?',
+                    options: ['waiting', 'waking up', 'hiding'],
+                    answer: 'waiting',
+                    explanation: 'To "wait for" something means to stay in one place until it comes.'
+                },
+                {
+                    question: 'My best friend now lives abroad and I really ____ him.',
+                    options: ['cry', 'wait', 'miss'],
+                    answer: 'miss',
+                    explanation: 'To "miss" someone means to feel sad that you are no longer with them.'
+                },
+                {
+                    question: 'We need to ____ a bag for our trip away.',
+                    options: ['pack', 'miss', 'hide'],
+                    answer: 'pack',
+                    explanation: 'To "pack" a bag means to put clothes and other items into it for a trip.'
+                },
+                {
+                    question: 'I ____ my key behind a book so no one can find it.',
+                    options: ['hide', 'pack', 'lock'],
+                    answer: 'hide',
+                    explanation: 'To "hide" something means to put it in a place where it cannot be seen or found.'
+                }
+            ],
+            section2: [
+                {
+                    id: 1,
+                    text: "It's dark. Let's switch",
+                    correctMatch: "c",
+                    matchText: "the lights on.",
+                    explanation: '"Switch on the lights" is a phrasal verb meaning to turn on the lights.'
+                },
+                {
+                    id: 2,
+                    text: "I didn't get",
+                    correctMatch: "f",
+                    matchText: "dressed until 11 a.m.",
+                    explanation: '"Get dressed" is a common phrase meaning to put on your clothes.'
+                },
+                {
+                    id: 3,
+                    text: "I think I need to pack",
+                    correctMatch: "e",
+                    matchText: "some clothes in a bag.",
+                    explanation: '"Pack clothes in a bag" means to put clothes into a bag for a trip.'
+                },
+                {
+                    id: 4,
+                    text: "Let's do",
+                    correctMatch: "d",
+                    matchText: "the washing up.",
+                    explanation: '"Do the washing up" is a British English phrase for washing the dishes.'
+                },
+                {
+                    id: 5,
+                    text: "I'm going to brush",
+                    correctMatch: "a",
+                    matchText: "my teeth and go to bed.",
+                    explanation: '"Brush your teeth" is the common phrase for cleaning your teeth.'
+                },
+                {
+                    id: 6,
+                    text: "It's cold. Let's shut",
+                    correctMatch: "b",
+                    matchText: "all the windows.",
+                    explanation: '"Shut the windows" means to close them. "Shut" is a synonym for "close".'
+                }
+            ],
+            section3: {
+                text: "My life is different to most people's. I wake up at 6 p.m. I get up and have a shower. I take my clothes out of the cupboard and I get _1_ . I _2_ my hair so it's not wet. I go and eat dinner with my family. I _3_ the washing up. I dry the dishes and put them _4_ in the cupboard. I _5_ my teeth. Then, I go to work. I work nights, from 10 p.m. to 6 a.m. I get home at 7 a.m. That's when my family has breakfast. After they go to work, I watch some TV. At about 10 a.m, I _6_ any open windows, take out my key and _7_ the door. I _8_ off any lights and go to bed!",
+                answers: {
+                    1: 'dressed',
+                    2: 'dry',
+                    3: 'do',
+                    4: 'away',
+                    5: 'brush',
+                    6: 'shut',
+                    7: 'lock',
+                    8: 'switch'
+                },
+                explanations: {
+                    1: 'The phrase "get dressed" means to put on clothes.',
+                    2: 'To "dry" your hair means to remove the water from it, often with a towel or hairdryer.',
+                    3: 'The phrase "do the washing up" is a common way to say "to wash the dishes."',
+                    4: 'The phrasal verb "put away" means to return something to its proper place.',
+                    5: 'The common phrase for cleaning your teeth is "brush my teeth."',
+                    6: '"Shut" is a verb that means to close something, like a door or a window.',
+                    7: 'To "lock" the door means to secure it with a key or a lock mechanism.',
+                    8: 'The phrasal verb "switch off" means to turn off a light or an electronic device.'
+                }
+            }
+        };
+
+        const quizContainer = document.getElementById('quiz-container');
+        const checkButton = document.getElementById('check-btn');
+        const resetButton = document.getElementById('reset-btn');
+
+        // Helper function to create elements with classes
+        const createElement = (tag, classes = [], content = '') => {
+            const el = document.createElement(tag);
+            el.className = classes.join(' ');
+            if (content) {
+                el.innerHTML = content;
+            }
+            return el;
+        };
+
+        // Function to create Section 1 questions (Multiple Choice)
+        const createSection1Questions = () => {
+            const section1Div = document.getElementById('section1-questions');
+            section1Div.innerHTML = ''; // Clear previous content
+            quizData.section1.forEach((q, index) => {
+                const questionDiv = createElement('div', ['mb-6', 'rounded-lg', 'border', 'border-gray-200', 'p-4', 'shadow-sm']);
+                questionDiv.id = `q1-${index}`;
+                const questionText = createElement('p', ['mb-4', 'text-gray-700'], `${index + 1}. ${q.question}`);
+                questionDiv.appendChild(questionText);
+
+                const optionsDiv = createElement('div', ['flex', 'flex-wrap', 'gap-2']);
+                q.options.forEach(option => {
+                    const label = createElement('label', ['flex', 'items-center', 'cursor-pointer', 'p-2', 'rounded-full', 'hover:bg-gray-100', 'transition']);
+                    const radio = createElement('input', ['mr-2', 'accent-orange-500']);
+                    radio.type = 'radio';
+                    radio.name = `section1-q${index}`;
+                    radio.value = option;
+                    label.appendChild(radio);
+                    label.appendChild(document.createTextNode(option));
+                    optionsDiv.appendChild(label);
+                });
+                questionDiv.appendChild(optionsDiv);
+
+                const feedbackDiv = createElement('div', ['feedback']);
+                questionDiv.appendChild(feedbackDiv);
+                section1Div.appendChild(questionDiv);
+            });
+        };
+
+        // Function to create Section 2 questions (Matching)
+        const createSection2Questions = () => {
+            const section2Div = document.getElementById('section2-questions');
+            section2Div.innerHTML = '';
+            const grid = createElement('div', ['grid', 'grid-cols-1', 'md:grid-cols-2', 'gap-6']);
+            
+            const leftCol = createElement('div', ['space-y-4']);
+            quizData.section2.forEach(q => {
+                const item = createElement('div', ['p-4', 'border', 'border-gray-200', 'rounded-lg', 'shadow-sm', 'bg-white', 'relative']);
+                const text = createElement('p', ['font-semibold', 'text-orange-500', 'mr-2', 'inline-block'], q.id + '.');
+                const span = createElement('span', ['text-gray-700', 'inline-block'], q.text);
+                const input = createElement('input', ['w-12', 'h-8', 'text-center', 'border', 'border-gray-300', 'rounded-md', 'text-gray-800', 'absolute', 'right-4', 'top-4']);
+                input.type = 'text';
+                input.maxLength = 1;
+                input.id = `s2-q${q.id}`;
+                item.appendChild(text);
+                item.appendChild(span);
+                item.appendChild(input);
+                const feedbackDiv = createElement('div', ['feedback', 'mt-2']);
+                item.appendChild(feedbackDiv);
+                leftCol.appendChild(item);
+            });
+            grid.appendChild(leftCol);
+
+            const rightCol = createElement('div', ['space-y-4']);
+            quizData.section2.sort((a,b) => a.correctMatch.localeCompare(b.correctMatch)).forEach(q => {
+                const item = createElement('div', ['p-4', 'border', 'border-gray-200', 'rounded-lg', 'shadow-sm', 'bg-white']);
+                const text = createElement('p', ['font-semibold', 'text-orange-500', 'mr-2', 'inline-block'], q.correctMatch + '.');
+                const span = createElement('span', ['text-gray-700'], q.matchText);
+                item.appendChild(text);
+                item.appendChild(span);
+                rightCol.appendChild(item);
+            });
+            grid.appendChild(rightCol);
+            
+            section2Div.appendChild(grid);
+        };
+
+        // Function to create Section 3 questions (Fill-in-the-blanks)
+        const createSection3Questions = () => {
+            const section3Div = document.getElementById('section3-questions');
+            section3Div.innerHTML = '';
+            let textWithInputs = quizData.section3.text;
+
+            for (let i = 1; i <= 8; i++) {
+                const inputElement = `<span class="answer-input-container">
+                                        <input type="text" id="s3-q${i}" class="w-24 text-center text-gray-800 focus:border-orange-500 border-b-2 outline-none p-1 transition" placeholder="..."/>
+                                        <span class="feedback block text-left"></span>
+                                      </span>`;
+                textWithInputs = textWithInputs.replace(`_${i}_`, inputElement);
+            }
+
+            const paragraph = createElement('p', [], textWithInputs);
+            section3Div.appendChild(paragraph);
+        };
+
+        // Normalize string for comparison
+        const normalizeString = (str) => {
+            if (!str) return '';
+            return str.toLowerCase().replace(/['.,?!]/g, '').replace(/\s+/g, ' ').trim();
+        };
+
+        // Check the answers for all sections
+        const checkAnswers = () => {
+            let allCorrect = true;
+
+            // Section 1: Multiple Choice
+            quizData.section1.forEach((q, index) => {
+                const questionDiv = document.getElementById(`q1-${index}`);
+                const feedbackDiv = questionDiv.querySelector('.feedback');
+                const selectedOption = document.querySelector(`input[name="section1-q${index}"]:checked`);
+                const isCorrect = selectedOption && normalizeString(selectedOption.value) === normalizeString(q.answer);
+
+                if (isCorrect) {
+                    feedbackDiv.textContent = 'Правильно!';
+                    feedbackDiv.className = 'feedback correct';
+                } else {
+                    feedbackDiv.textContent = `Неверно. Правильный ответ: ${q.answer}. Объяснение: ${q.explanation}`;
+                    feedbackDiv.className = 'feedback incorrect';
+                    allCorrect = false;
+                }
+            });
+
+            // Section 2: Matching
+            quizData.section2.forEach(q => {
+                const input = document.getElementById(`s2-q${q.id}`);
+                const feedbackDiv = input.parentElement.querySelector('.feedback');
+                const isCorrect = normalizeString(input.value) === normalizeString(q.correctMatch);
+
+                if (isCorrect) {
+                    input.classList.add('border-green-500');
+                    input.classList.remove('border-red-500');
+                    feedbackDiv.textContent = 'Правильно!';
+                    feedbackDiv.className = 'feedback correct';
+                } else {
+                    input.classList.add('border-red-500');
+                    input.classList.remove('border-green-500');
+                    feedbackDiv.textContent = `Неверно. Правильный ответ: ${q.correctMatch}. Объяснение: ${q.explanation}`;
+                    feedbackDiv.className = 'feedback incorrect';
+                    allCorrect = false;
+                }
+            });
+
+            // Section 3: Fill-in-the-blanks
+            for (let i = 1; i <= 8; i++) {
+                const input = document.getElementById(`s3-q${i}`);
+                const feedbackDiv = input.parentElement.querySelector('.feedback');
+                const isCorrect = normalizeString(input.value) === normalizeString(quizData.section3.answers[i]);
+
+                if (isCorrect) {
+                    feedbackDiv.textContent = 'Правильно!';
+                    feedbackDiv.className = 'feedback correct';
+                    input.classList.add('border-green-500');
+                    input.classList.remove('border-red-500');
+                } else {
+                    feedbackDiv.textContent = `Неверно. Правильный ответ: ${quizData.section3.answers[i]}. Объяснение: ${quizData.section3.explanations[i]}`;
+                    feedbackDiv.className = 'feedback incorrect';
+                    input.classList.add('border-red-500');
+                    input.classList.remove('border-green-500');
+                    allCorrect = false;
+                }
+            }
+
+            // Overall feedback
+            if (allCorrect) {
+                alert('Поздравляю! Вы правильно выполнили все задания.');
+            }
+        };
+
+        // Reset the quiz to its initial state
+        const resetQuiz = () => {
+            const feedbackElements = quizContainer.querySelectorAll('.feedback');
+            feedbackElements.forEach(el => {
+                el.textContent = '';
+                el.className = 'feedback';
+            });
+            const inputs = quizContainer.querySelectorAll('input');
+            inputs.forEach(input => {
+                if (input.type === 'radio') {
+                    input.checked = false;
+                } else {
+                    input.value = '';
+                    input.classList.remove('border-green-500', 'border-red-500');
+                }
+            });
+            // Re-create sections to clear any dynamic state
+            createSection1Questions();
+            createSection2Questions();
+            createSection3Questions();
+        };
+
+        // Event Listeners
+        checkButton.addEventListener('click', checkAnswers);
+        resetButton.addEventListener('click', resetQuiz);
+
+        // Initial setup
+        window.onload = () => {
+            createSection1Questions();
+            createSection2Questions();
+            createSection3Questions();
+        };
+    </script>
+</body>
+</html>
